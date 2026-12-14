@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrepMate | By Xipra Technology</title>
+    <link rel="icon" type="image/png" href="xipra-logo.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- REGISTRATION / LOGIN PAGE -->
+    <section id="authPage" class="auth-page">
+        <div class="auth-card">
+
+            <div class="auth-brand-badge">
+                <img src="xipra-logo.png" alt="Xipra Technology Logo" class="auth-xipra-logo">
+            </div>
+            <h1>Prep<span>Mate</span></h1>
+            <p class="auth-subtitle">Your Interview Preparation Partner</p>
+            <p class="auth-owner-tag">By <span>Xipra Technology</span></p>
+
+            <div class="auth-tabs">
+                <button id="registerTab" class="active" onclick="showRegisterForm()">Register</button>
+                <button id="loginTab" onclick="showLoginForm()">Login</button>
+            </div>
+
+            <!-- REGISTER FORM -->
+            <form id="registerForm">
+                <h2>Create Your Account</h2>
+
+                <input type="text" id="name" placeholder="Full Name" required>
+                <input type="email" id="email" placeholder="Email Address" required>
+                <input type="tel" id="phone" placeholder="Contact Number" required>
+                <input type="password" id="password" placeholder="Create Password" required minlength="6">
+                <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+
+                <button type="submit" class="auth-submit">Create Account</button>
+            </form>
+
+            <!-- LOGIN FORM -->
+            <form id="loginForm" class="hidden">
+                <h2>Welcome Back!</h2>
+
+                <input type="text" id="loginEmail" placeholder="Full Name or Email Address" required>
+                <input type="password" id="loginPassword" placeholder="Password" required>
+
+                <button type="submit" class="auth-submit">Login</button>
+            </form>
+
+            <p id="authMessage"></p>
+        </div>
+    </section>
+
+
+    <!-- STUDENT DASHBOARD: HIDDEN BEFORE LOGIN -->
+    <div id="dashboard" class="hidden">
+
+        <header class="navbar">
+            <a href="#home" class="brand-lockup">
+                <img src="xipra-logo.png" alt="Xipra Technology Logo" class="brand-logo">
+                <div class="brand-text">
+                    <h2>Prep<span>Mate</span></h2>
+                    <span class="brand-owner">By <strong>Xipra Technology</strong></span>
+                </div>
+            </a>
+
+            <nav>
+                <a href="#home">Home</a>
+                <a href="#history">Dashboard</a>
+                <a href="#topics">Questions</a>
+                <a href="#mock">Mock Test</a>
+                <button type="button" class="nav-logout-btn" onclick="logout()">Logout</button>
+            </nav>
+        </header>
+
+        <section class="hero" id="home">
+            <div>
+                <p class="tag">WELCOME TO PREPMATE</p>
+                <h1>Prepare Smarter.<br><span>Interview Better.</span></h1>
+                <p id="welcomeStudent"></p>
+                <div class="hero-actions">
+                    <a href="#topics" class="main-btn">Explore Questions</a>
+                    <a href="#mock" class="secondary-btn">Take Mock Test</a>
+                    <a href="#history" class="secondary-btn">Student Dashboard</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="history-section" id="history">
+            <p class="tag">STUDENT DASHBOARD</p>
+            <h2>Performance Graph &amp; Result History</h2>
+
+            <div class="history-stats" id="historyStats"></div>
+
+            <div class="graph-card">
+                <div class="graph-card-header">
+                    <div>
+                        <h3>Score Performance Trend</h3>
+                        <p class="graph-subtitle">Shows increasing and decreasing marks across your mock tests</p>
+                    </div>
+                    <div class="graph-legend">
+                        <span class="legend-item"><span class="legend-dot up"></span>Improved / Same</span>
+                        <span class="legend-item"><span class="legend-dot down"></span>Decreased</span>
+                    </div>
+                </div>
+                <div id="performanceGraphContainer" class="graph-container">
+                    <p class="empty-state">Complete a Mock Test to see your performance graph.</p>
+                </div>
+            </div>
+
+            <div class="history-card">
+                <div class="history-card-header">
+                    <h3>Test Result History</h3>
+                    <button type="button" class="secondary-btn small-btn" id="clearHistoryBtn"
+                        onclick="clearResultHistory()">Clear History</button>
+                </div>
+                <div id="resultHistoryList" class="history-table-wrap">
+                    <p class="empty-state">No mock test results recorded yet. Take a test above to start tracking your
+                        progress!</p>
+                </div>
+            </div>
+
+            <!-- RESUME PDF CHECKER & RESUME GENERATOR -->
+            <div class="resume-checker-card" id="resumeChecker">
+                <div class="resume-card-header">
+                    <div>
+                        <h3>AI Resume &amp; Bio-Data Checker</h3>
+                        <p class="graph-subtitle">Upload your Resume PDF/file or generate a new resume by entering your
+                            details.</p>
+                    </div>
+
+                </div>
+
+                <div class="resume-actions-grid">
+                    <label class="resume-action-box" for="resumeFileInput">
+                        <span class="resume-action-title">Upload Resume (PDF / File)</span>
+                        <span class="resume-action-desc">Choose PDF, image, or text resume from your phone or
+                            computer</span>
+                        <input type="file" id="resumeFileInput" accept=".pdf,.txt,.doc,.docx,image/*"
+                            onchange="handleResumeFileSelected(this)">
+                    </label>
+
+                    <button type="button" class="resume-action-box" id="openResumeBuilderBtn"
+                        onclick="toggleResumeBuilder()">
+                        <span class="resume-action-title">Generate Resume</span>
+                        <span class="resume-action-desc">Don&apos;t have a resume? Enter your details to create a ready
+                            resume (with or without photo)</span>
+                    </button>
+                </div>
+
+                <!-- GENERATE RESUME BUILDER -->
+                <form id="resumeBuilderPanel" class="resume-builder-panel hidden"
+                    onsubmit="generateResumePreview(event)">
+                    <div class="builder-header">
+                        <h4>Create Your Resume / Bio-Data</h4>
+                        <button type="button" class="secondary-btn small-btn"
+                            onclick="toggleResumeBuilder(false)">Close</button>
+                    </div>
+
+                    <div class="builder-grid">
+                        <div class="control-group">
+                            <label for="rbName">Full Name *</label>
+                            <input type="text" id="rbName" placeholder="e.g. Aryan Patel" required>
+                        </div>
+                        <div class="control-group">
+                            <label for="rbRole">Target Role / Title *</label>
+                            <input type="text" id="rbRole" placeholder="e.g. Fullstack Developer, Accountant" required>
+                        </div>
+                        <div class="control-group">
+                            <label for="rbEmail">Email Address *</label>
+                            <input type="email" id="rbEmail" placeholder="e.g. aryan@example.com" required>
+                        </div>
+                        <div class="control-group">
+                            <label for="rbPhone">Contact Number *</label>
+                            <input type="tel" id="rbPhone" placeholder="e.g. +91 98765 43210" required>
+                        </div>
+                        <div class="control-group">
+                            <label for="rbAddress">City / Address</label>
+                            <input type="text" id="rbAddress" placeholder="e.g. Ahmedabad, Gujarat">
+                        </div>
+                        <div class="control-group">
+                            <label for="rbLinks">LinkedIn / GitHub / Portfolio</label>
+                            <input type="text" id="rbLinks" placeholder="e.g. linkedin.com/in/username">
+                        </div>
+                    </div>
+
+                    <div class="control-group builder-full">
+                        <label for="rbSummary">Career Summary / Objective *</label>
+                        <textarea id="rbSummary" rows="2"
+                            placeholder="Write 2-3 lines about your background, strengths, and career goals..."
+                            required></textarea>
+                    </div>
+
+                    <div class="control-group builder-full">
+                        <label for="rbQualification">Educational Qualification *</label>
+                        <textarea id="rbQualification" rows="2"
+                            placeholder="e.g. B.Tech in Computer Science — ABC University (2022–2026), 8.4 CGPA&#10;12th HSC — XYZ School (2022), 85%"
+                            required></textarea>
+                    </div>
+
+                    <div class="control-group builder-full">
+                        <label for="rbSkills">Technical &amp; Core Skills (comma separated) *</label>
+                        <input type="text" id="rbSkills"
+                            placeholder="e.g. Java, Python, JavaScript, React, SQL, Tally Prime, MS Excel" required>
+                    </div>
+
+                    <div class="control-group builder-full">
+                        <label for="rbExperience">Projects / Work Experience</label>
+                        <textarea id="rbExperience" rows="3"
+                            placeholder="e.g. PrepMate Student Portal — Built responsive exam &amp; mock test portal using HTML, CSS, JS&#10;Internship / Job experience details..."></textarea>
+                    </div>
+
+                    <div class="builder-grid">
+                        <div class="control-group">
+                            <label for="rbCertifications">Certifications &amp; Achievements</label>
+                            <textarea id="rbCertifications" rows="2"
+                                placeholder="e.g. AWS Cloud Practitioner, Hackathon Winner"></textarea>
+                        </div>
+                        <div class="control-group">
+                            <label for="rbLanguages">Languages Known &amp; Personal Details</label>
+                            <textarea id="rbLanguages" rows="2"
+                                placeholder="e.g. English, Hindi, Gujarati • DOB: 15 Aug 2004"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- LAYOUT THEME SELECTION (4 OPTIONS) -->
+                    <div class="builder-option-section">
+                        <label class="builder-photo-heading">Choose Resume Layout Theme</label>
+                        <div class="resume-layout-grid">
+                            <label class="theme-option-card">
+                                <input type="radio" name="rbLayoutTheme" value="split-info-qual" checked
+                                    onchange="onBuilderLayoutChange()">
+                                <span class="theme-mini-diagram diagram-split-info-qual" aria-hidden="true">
+                                    <span class="diag-sidebar"><i></i><u></u><u></u></span>
+                                    <span class="diag-main"><b></b><u></u><u></u><b></b><u></u></span>
+                                </span>
+                                <span class="theme-option-text">
+                                    <strong>Left Info &bull; Right Qualification</strong>
+                                    <small>Name, address &amp; skills on left; summary &amp; qualification on right</small>
+                                </span>
+                            </label>
+
+                            <label class="theme-option-card">
+                                <input type="radio" name="rbLayoutTheme" value="left-photo-right-all"
+                                    onchange="onBuilderLayoutChange()">
+                                <span class="theme-mini-diagram diagram-left-photo" aria-hidden="true">
+                                    <span class="diag-photo-col"><span class="diag-avatar"></span></span>
+                                    <span class="diag-main"><b></b><u></u><u></u><u></u><b></b><u></u></span>
+                                </span>
+                                <span class="theme-option-text">
+                                    <strong>Left Photo Only &bull; Right Full Resume</strong>
+                                    <small>Only photo panel on left side; whole information on right side</small>
+                                </span>
+                            </label>
+
+                            <label class="theme-option-card">
+                                <input type="radio" name="rbLayoutTheme" value="left-all-right-photo"
+                                    onchange="onBuilderLayoutChange()">
+                                <span class="theme-mini-diagram diagram-right-photo" aria-hidden="true">
+                                    <span class="diag-main"><b></b><u></u><u></u><u></u><b></b><u></u></span>
+                                    <span class="diag-photo-col"><span class="diag-avatar"></span></span>
+                                </span>
+                                <span class="theme-option-text">
+                                    <strong>Left Full Resume &bull; Right Photo Only</strong>
+                                    <small>Whole information on left side; dedicated photo panel on right</small>
+                                </span>
+                            </label>
+
+                            <label class="theme-option-card">
+                                <input type="radio" name="rbLayoutTheme" value="split-left-info-right-top-photo"
+                                    onchange="onBuilderLayoutChange()">
+                                <span class="theme-mini-diagram diagram-right-top-photo" aria-hidden="true">
+                                    <span class="diag-sidebar"><b></b><u></u><u></u><u></u></span>
+                                    <span class="diag-main">
+                                        <span class="diag-upper-row"><u></u><span class="diag-avatar small"></span></span>
+                                        <b></b><u></u><u></u>
+                                    </span>
+                                </span>
+                                <span class="theme-option-text">
+                                    <strong>Left Info &bull; Right Top Photo + Education</strong>
+                                    <small>Name &amp; address left; upper-right photo &amp; education below</small>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- DESIGN STYLE SELECTION (4 OPTIONS) -->
+                    <div class="builder-option-section">
+                        <label class="builder-photo-heading">Choose Resume Design Style</label>
+                        <div class="resume-design-grid">
+                            <label class="design-option-card">
+                                <input type="radio" name="rbDesignStyle" value="design-terracotta" checked
+                                    onchange="onBuilderDesignChange()">
+                                <span class="design-swatch-strip swatch-terracotta" aria-hidden="true">
+                                    <span></span><span></span><span></span>
+                                </span>
+                                <span class="design-option-text">
+                                    <strong>Terracotta Executive</strong>
+                                    <small>Warm espresso sidebar &amp; bronze layered cards</small>
+                                </span>
+                            </label>
+
+                            <label class="design-option-card">
+                                <input type="radio" name="rbDesignStyle" value="design-navy"
+                                    onchange="onBuilderDesignChange()">
+                                <span class="design-swatch-strip swatch-navy" aria-hidden="true">
+                                    <span></span><span></span><span></span>
+                                </span>
+                                <span class="design-option-text">
+                                    <strong>Royal Navy &amp; Gold</strong>
+                                    <small>Midnight navy frame, gold borders &amp; serif titles</small>
+                                </span>
+                            </label>
+
+                            <label class="design-option-card">
+                                <input type="radio" name="rbDesignStyle" value="design-emerald"
+                                    onchange="onBuilderDesignChange()">
+                                <span class="design-swatch-strip swatch-emerald" aria-hidden="true">
+                                    <span></span><span></span><span></span>
+                                </span>
+                                <span class="design-option-text">
+                                    <strong>Emerald Modern</strong>
+                                    <small>Forest teal geometry &amp; timeline accent nodes</small>
+                                </span>
+                            </label>
+
+                            <label class="design-option-card">
+                                <input type="radio" name="rbDesignStyle" value="design-plum"
+                                    onchange="onBuilderDesignChange()">
+                                <span class="design-swatch-strip swatch-plum" aria-hidden="true">
+                                    <span></span><span></span><span></span>
+                                </span>
+                                <span class="design-option-text">
+                                    <strong>Charcoal &amp; Plum</strong>
+                                    <small>Creative studio cards &amp; gradient ribbon frame</small>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- WITH PHOTO / WITHOUT PHOTO OPTION AT THE END -->
+                    <div class="builder-photo-section">
+                        <label class="builder-photo-heading">Do you want to create resume with photo or without
+                            photo?</label>
+                        <div class="photo-mode-options">
+                            <label class="photo-mode-choice">
+                                <input type="radio" name="rbPhotoMode" value="without" checked
+                                    onchange="toggleBuilderPhotoUpload()">
+                                <span>Without Photo</span>
+                            </label>
+                            <label class="photo-mode-choice">
+                                <input type="radio" name="rbPhotoMode" value="with"
+                                    onchange="toggleBuilderPhotoUpload()">
+                                <span>With Photo</span>
+                            </label>
+                        </div>
+
+                        <div id="rbPhotoUploadWrap" class="rb-photo-upload hidden">
+                            <label for="rbPhotoInput" class="secondary-btn small-btn" style="cursor:pointer;">Choose
+                                Your Photo</label>
+                            <input type="file" id="rbPhotoInput" accept="image/*" class="hidden"
+                                onchange="handleBuilderPhotoSelected(this)">
+                            <img id="rbPhotoThumb" class="resume-image-thumb hidden" alt="Selected Resume Photo">
+                            <span id="rbPhotoFileName" class="graph-subtitle">No photo chosen</span>
+                        </div>
+                    </div>
+
+                    <div class="builder-submit-row">
+                        <button type="submit" class="main-btn">Generate Resume</button>
+                    </div>
+                </form>
+
+                <div id="generatedResumeOutput"></div>
+
+                <div id="resumePreviewBox" class="resume-preview-box hidden">
+                    <div class="resume-preview-info">
+                        <strong id="resumeFileName">No file selected</strong>
+                        <span id="resumeFileStatus">Ready to analyze</span>
+                    </div>
+                    <img id="resumeImagePreview" class="resume-image-thumb hidden" alt="Resume Preview">
+                    <button type="button" class="main-btn" id="analyzeResumeBtn" onclick="analyzeSelectedResume()">Check
+                        Resume Score</button>
+                </div>
+
+                <div id="resumeLoadingBar" class="loading-bar hidden">
+                    <div class="loading-bar-text" id="resumeLoadingText">Analyzing your resume &amp; bio-data...</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="resumeProgressFill"></div>
+                    </div>
+                </div>
+
+                <div id="resumeAnalysisResult"></div>
+                <div id="resumeCheckHistory"></div>
+            </div>
+        </section>
+
+        <section class="topics-section" id="topics">
+            <p class="tag">LEARN AND PRACTICE</p>
+            <h2>Choose Your Technology</h2>
+
+            <div class="topic-grid">
+                <div class="topic-card" data-lang="Java" onclick="selectTopicCard(this)">
+                    <h3>Java</h3>
+                    <p>Core Java, OOP, Collections</p>
+                </div>
+
+                <div class="topic-card" data-lang="Python" onclick="selectTopicCard(this)">
+                    <h3>Python</h3>
+                    <p>Basics, Functions, OOP, AI</p>
+                </div>
+
+                <div class="topic-card" data-lang="JavaScript" onclick="selectTopicCard(this)">
+                    <h3>JavaScript</h3>
+                    <p>ES6, DOM, Async JS</p>
+                </div>
+
+                <div class="topic-card" data-lang="React" onclick="selectTopicCard(this)">
+                    <h3>React</h3>
+                    <p>Components, Hooks, Props</p>
+                </div>
+
+                <div class="topic-card" data-lang="Node.js" onclick="selectTopicCard(this)">
+                    <h3>Node.js</h3>
+                    <p>Express, APIs, Backend</p>
+                </div>
+
+                <div class="topic-card" data-lang="HTML & CSS" onclick="selectTopicCard(this)">
+                    <h3>HTML &amp; CSS</h3>
+                    <p>Responsive UI, Flexbox, Grid</p>
+                </div>
+
+                <div class="topic-card" data-lang="C / C++" onclick="selectTopicCard(this)">
+                    <h3>C / C++</h3>
+                    <p>Pointers, OOP, STL</p>
+                </div>
+
+                <div class="topic-card" data-lang="TypeScript" onclick="selectTopicCard(this)">
+                    <h3>TypeScript</h3>
+                    <p>Types, Interfaces, Generics</p>
+                </div>
+
+                <div class="topic-card" data-lang="SQL" onclick="selectTopicCard(this)">
+                    <h3>SQL</h3>
+                    <p>Queries, Joins, Databases</p>
+                </div>
+
+                <div class="topic-card" data-lang="PHP & Laravel" onclick="selectTopicCard(this)">
+                    <h3>PHP &amp; Laravel</h3>
+                    <p>Backend, MVC, MySQL</p>
+                </div>
+
+                <div class="topic-card" data-lang="DSA" onclick="selectTopicCard(this)">
+                    <h3>DSA</h3>
+                    <p>Arrays, Trees, Graphs, DP</p>
+                </div>
+
+                <div class="topic-card" data-lang="AI & ML" onclick="selectTopicCard(this)">
+                    <h3>AI &amp; ML</h3>
+                    <p>Models, Data Science, GenAI</p>
+                </div>
+
+                <div class="topic-card" data-lang="Cloud & DevOps" onclick="selectTopicCard(this)">
+                    <h3>Cloud &amp; DevOps</h3>
+                    <p>AWS, Docker, Git, CI/CD</p>
+                </div>
+
+                <div class="topic-card" data-lang="Cyber Security" onclick="selectTopicCard(this)">
+                    <h3>Cyber Security</h3>
+                    <p>Networking, OWASP, Security</p>
+                </div>
+
+                <div class="topic-card" data-lang="Graphic Design" onclick="selectTopicCard(this)">
+                    <h3>Graphic Design</h3>
+                    <p>Photoshop, Illustrator, CorelDRAW, Canva</p>
+                </div>
+
+                <div class="topic-card" data-lang="Film & Video Editing" onclick="selectTopicCard(this)">
+                    <h3>Film &amp; Video Editing</h3>
+                    <p>Premiere Pro, After Effects, DaVinci</p>
+                </div>
+
+                <div class="topic-card" data-lang="UI/UX Design" onclick="selectTopicCard(this)">
+                    <h3>UI/UX Design</h3>
+                    <p>Figma, Wireframes, Prototyping</p>
+                </div>
+
+                <div class="topic-card" data-lang="SEO & Digital Marketing" onclick="selectTopicCard(this)">
+                    <h3>SEO &amp; Digital Marketing</h3>
+                    <p>SEO, Google Ads, Social Media</p>
+                </div>
+
+                <div class="topic-card" data-lang="Tally with GST" onclick="selectTopicCard(this)">
+                    <h3>Tally with GST</h3>
+                    <p>GST, Ledgers, Vouchers, Inventory</p>
+                </div>
+
+                <div class="topic-card" data-lang="Busy Accounting" onclick="selectTopicCard(this)">
+                    <h3>Busy Accounting</h3>
+                    <p>Billing, GST Returns, Reports</p>
+                </div>
+
+                <div class="topic-card" data-lang="MS Office & Excel" onclick="selectTopicCard(this)">
+                    <h3>MS Office &amp; Excel</h3>
+                    <p>Formulas, Pivot Tables, Docs, PPT</p>
+                </div>
+
+                <div class="topic-card" data-lang="Django" onclick="selectTopicCard(this)">
+                    <h3>Django</h3>
+                    <p>Python Web, MVT, ORM, DRF</p>
+                </div>
+
+                <div class="topic-card" data-lang=".NET" onclick="selectTopicCard(this)">
+                    <h3>.NET</h3>
+                    <p>C#, ASP.NET Core, LINQ, EF</p>
+                </div>
+
+                <div class="topic-card" data-lang="DBMS" onclick="selectTopicCard(this)">
+                    <h3>DBMS</h3>
+                    <p>ER Model, Normalization, ACID</p>
+                </div>
+
+                <div class="topic-card" data-lang="Frontend Development" onclick="selectTopicCard(this)">
+                    <h3>Frontend Development</h3>
+                    <p>HTML5, CSS3, JS, Performance</p>
+                </div>
+
+                <div class="topic-card" data-lang="Fullstack Development" onclick="selectTopicCard(this)">
+                    <h3>Fullstack Development</h3>
+                    <p>UI, APIs, Databases, Deployment</p>
+                </div>
+
+                <div class="topic-card" data-lang="Website Design" onclick="selectTopicCard(this)">
+                    <h3>Website Design</h3>
+                    <p>Layouts, Responsive Web, Styling</p>
+                </div>
+
+                <div class="topic-card" data-lang="Android" onclick="selectTopicCard(this)">
+                    <h3>Android</h3>
+                    <p>Kotlin, Activities, Jetpack, APIs</p>
+                </div>
+
+                <div class="topic-card" data-lang="iOS" onclick="selectTopicCard(this)">
+                    <h3>iOS</h3>
+                    <p>Swift, SwiftUI, UIKit, Xcode</p>
+                </div>
+
+                <div class="topic-card" data-lang="Cordova" onclick="selectTopicCard(this)">
+                    <h3>Cordova</h3>
+                    <p>Hybrid Mobile, Plugins, WebView</p>
+                </div>
+
+                <div class="topic-card" data-lang="Data Analytics" onclick="selectTopicCard(this)">
+                    <h3>Data Analytics</h3>
+                    <p>Power BI, Tableau, Pandas, KPIs</p>
+                </div>
+
+                <div class="topic-card" data-lang="2D-3D Gaming" onclick="selectTopicCard(this)">
+                    <h3>2D-3D Gaming</h3>
+                    <p>Unity, Unreal, Physics, Shaders</p>
+                </div>
+
+                <div class="topic-card" data-lang="2D-3D Animation" onclick="selectTopicCard(this)">
+                    <h3>2D-3D Animation</h3>
+                    <p>Blender, Maya, Rigging, Keyframes</p>
+                </div>
+
+                <div class="topic-card" data-lang="Visual Effects (VFX)" onclick="selectTopicCard(this)">
+                    <h3>Visual Effects (VFX)</h3>
+                    <p>Compositing, Roto, Tracking</p>
+                </div>
+
+                <div class="topic-card" data-lang="AutoCAD Master" onclick="selectTopicCard(this)">
+                    <h3>AutoCAD Master</h3>
+                    <p>2D Drafting, 3D CAD, Layers</p>
+                </div>
+
+                <div class="topic-card" data-lang="Electronic Project" onclick="selectTopicCard(this)">
+                    <h3>Electronic Project</h3>
+                    <p>Arduino, IoT, Sensors, PCB</p>
+                </div>
+            </div>
+
+            <!-- UNLIMITED CUSTOM LANGUAGE & QUESTION COUNT GENERATOR -->
+            <div class="generator-box">
+                <h3>Custom Interview Question Generator</h3>
+                <p class="generator-hint">Enter any language or subject and the exact number of questions you want to
+                    practice.</p>
+
+                <div class="generator-controls">
+                    <div class="control-group">
+                        <label for="customLanguageInput">Language / Topic</label>
+                        <div class="lang-combo-wrapper" id="langComboWrapper">
+                            <input type="text" id="customLanguageInput" value="Java" autocomplete="off"
+                                placeholder="e.g. Python, Graphic Design, Video Editing, Tally, Digital Marketing...">
+                            <button type="button" class="lang-combo-toggle" id="langComboToggle"
+                                aria-label="Show language suggestions">
+                                <span class="custom-select-arrow"></span>
+                            </button>
+                            <div class="custom-select-menu" id="languageSuggestionMenu" role="listbox"></div>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="questionCountInput">Number of Questions</label>
+                        <input type="number" id="questionCountInput" min="1" max="500" value="10"
+                            placeholder="Enter count (e.g. 50, 100)">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="questionDifficulty">Difficulty</label>
+                        <select id="questionDifficulty">
+                            <option value="All">All Levels</option>
+                            <option value="Easy">Easy (Fresher)</option>
+                            <option value="Medium">Medium (Intermediate)</option>
+                            <option value="Hard">Hard (Advanced)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group control-submit">
+                        <button type="button" class="main-btn" id="loadQuestionsBtn"
+                            onclick="loadQuestionsFromControls()">
+                            Load Questions
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="questions-section" id="questions">
+            <div class="questions-header">
+                <h2 id="questionTitle">Interview Questions</h2>
+                <div id="questionMeta" class="question-meta hidden"></div>
+            </div>
+
+            <div id="questionLoadingBar" class="loading-bar hidden">
+                <div class="loading-bar-text" id="questionLoadingText">Preparing questions...</div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="questionProgressFill"></div>
+                </div>
+            </div>
+
+            <div id="questionToolbar" class="question-toolbar hidden">
+                <input type="text" id="questionSearchInput" placeholder="Filter loaded questions by keyword..."
+                    oninput="filterRenderedQuestions()">
+                <div class="toolbar-actions">
+                    <button type="button" class="secondary-btn small-btn" id="toggleAllAnswersBtn"
+                        onclick="toggleAllAnswers()">Show All Answers</button>
+                    <button type="button" class="main-btn small-btn" onclick="sendCurrentToMockTest()">Take Mock Test on
+                        This</button>
+                </div>
+            </div>
+
+            <div id="questionList">
+                <p class="empty-state">Click any technology card above or enter a language and number of questions to
+                    start preparing.</p>
+            </div>
+        </section>
+
+        <section class="mock-section" id="mock">
+            <p class="tag">TEST YOUR KNOWLEDGE</p>
+            <h2>Mock Interview Test</h2>
+
+            <div class="mock-controls">
+                <div class="control-group">
+                    <label for="testTechnology">Language / Topic</label>
+                    <select id="testTechnology" onchange="handleMockTechChange()">
+                        <option value="Java">Java</option>
+                        <option value="Python">Python</option>
+                        <option value="JavaScript">JavaScript</option>
+                        <option value="React">React</option>
+                        <option value="Node.js">Node.js</option>
+                        <option value="HTML & CSS">HTML &amp; CSS</option>
+                        <option value="C / C++">C / C++</option>
+                        <option value="TypeScript">TypeScript</option>
+                        <option value="SQL">SQL</option>
+                        <option value="PHP & Laravel">PHP &amp; Laravel</option>
+                        <option value="DSA">DSA</option>
+                        <option value="AI & ML">AI &amp; ML</option>
+                        <option value="Cloud & DevOps">Cloud &amp; DevOps</option>
+                        <option value="Cyber Security">Cyber Security</option>
+                        <option value="Graphic Design">Graphic Design</option>
+                        <option value="Film & Video Editing">Film &amp; Video Editing</option>
+                        <option value="UI/UX Design">UI/UX Design</option>
+                        <option value="SEO & Digital Marketing">SEO &amp; Digital Marketing</option>
+                        <option value="Tally with GST">Tally with GST</option>
+                        <option value="Busy Accounting">Busy Accounting</option>
+                        <option value="MS Office & Excel">MS Office &amp; Excel</option>
+                        <option value="Django">Django</option>
+                        <option value=".NET">.NET</option>
+                        <option value="DBMS">DBMS</option>
+                        <option value="Frontend Development">Frontend Development</option>
+                        <option value="Fullstack Development">Fullstack Development</option>
+                        <option value="Website Design">Website Design</option>
+                        <option value="Android">Android</option>
+                        <option value="iOS">iOS</option>
+                        <option value="Cordova">Cordova</option>
+                        <option value="Data Analytics">Data Analytics</option>
+                        <option value="2D-3D Gaming">2D-3D Gaming</option>
+                        <option value="2D-3D Animation">2D-3D Animation</option>
+                        <option value="Visual Effects (VFX)">Visual Effects (VFX)</option>
+                        <option value="AutoCAD Master">AutoCAD Master</option>
+                        <option value="Electronic Project">Electronic Project</option>
+                        <option value="__custom__">Other (Enter Any Topic)...</option>
+                    </select>
+                </div>
+
+                <div class="control-group hidden" id="mockCustomTechGroup">
+                    <label for="mockCustomLanguage">Custom Language</label>
+                    <input type="text" id="mockCustomLanguage" placeholder="e.g. Go, Rust, Django, Kotlin...">
+                </div>
+
+                <div class="control-group">
+                    <label for="testCount">Number of Questions</label>
+                    <input type="number" id="testCount" min="1" max="500" value="10" placeholder="e.g. 10, 50, 100">
+                </div>
+
+                <div class="control-group control-submit">
+                    <button type="button" class="main-btn" id="startTestBtn" onclick="startTest()">Start Mock
+                        Test</button>
+                </div>
+            </div>
+
+            <div id="mockLoadingBar" class="loading-bar hidden">
+                <div class="loading-bar-text" id="mockLoadingText">Generating mock interview test...</div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="mockProgressFill"></div>
+                </div>
+            </div>
+
+            <div id="testArea"></div>
+            <div id="resultArea"></div>
+        </section>
+
+        <footer>
+            <div class="footer-brand">
+                <img src="xipra-logo.png" alt="Xipra Technology Logo" class="footer-logo">
+                <div class="footer-brand-info">
+                    <h2>Prep<span>Mate</span></h2>
+                    <p class="footer-tagline">Learn. Practice. Prepare. Succeed.</p>
+                </div>
+            </div>
+            <div class="footer-owner-pill">Powered <span>By Xipra Technology</span></div>
+            <p class="footer-copy">© 2026 PrepMate • By Xipra Technology. All rights reserved.</p>
+        </footer>
+
+    </div>
+
+    <div id="printResumeHost" class="print-resume-host" aria-hidden="true"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="questions-data.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
